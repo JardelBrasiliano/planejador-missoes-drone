@@ -1,42 +1,60 @@
 # Planejador de Missões para Drone
 
-Projeto acadêmico — INTCOMP · IFCE 2026.1 · Tema 4
+Um drone com energia limitada precisa coletar recursos em um mapa com obstáculos e áreas de risco, e sempre voltar para a base. Este projeto calcula o caminho de cada missão e a ordem em que elas acontecem.
 
-Sistema que planeja missões para um drone em ambiente hostil, maximizando recursos coletados e minimizando risco com energia limitada.
+![Drone coletando três recursos e voltando para a base](assets/demo.gif)
 
----
+No cenário da demonstração, o drone começa com 100 de energia, coleta os 3 recursos e termina com 49.
 
-## Pré-requisitos
+## Como funciona
 
-- **Python 3.10+** — já inclui `venv` e `pip` nativamente
+**1. O mapa é uma grade, e cada célula tem um custo de energia.**
 
----
+| Célula | Custo |
+|---|---|
+| Livre ou recurso | 1 |
+| Área de risco | 3 |
+| Base | 0 |
+| Obstáculo | não passa |
 
-## Como iniciar
+Como a área de risco custa mais, o drone só passa por ela quando desviar sai mais caro.
+
+**2. O A\* acha o caminho mais barato.** A heurística é a distância Manhattan. Caminhos que gastam mais energia do que o drone tem são descartados durante a busca.
+
+**3. Uma estratégia gulosa escolhe a próxima missão.** Para cada recurso que falta, o planejador soma o custo da ida e da volta e escolhe o de melhor recompensa por energia gasta. A missão só acontece se a energia der para ir e voltar.
+
+### Limitação
+
+A escolha gulosa é rápida, mas não garante a melhor ordem possível entre as missões. O drone também volta para a base depois de cada recurso, em vez de coletar vários na mesma viagem.
+
+## Como rodar
+
+Precisa de Python 3.10 ou mais novo.
 
 ```bash
-# Clone ou acesse a pasta do projeto
-cd drone_projeto
+git clone https://github.com/JardelBrasiliano/planejador-missoes-drone.git
+cd planejador-missoes-drone
 
-# Crie o ambiente virtual
-python -m venv .venv
+python3 -m venv .venv
+source .venv/bin/activate   # no Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 
-# Instale as dependências
-.venv/bin/pip install pygame
-
-# Execute o projeto
-.venv/bin/python main.py
+python main.py
 ```
 
----
+Aperte `Esc` para fechar. Para testar outro cenário, mude o mapa, os recursos e a energia inicial em `main.py`.
 
-## Estrutura rápida
+## Estrutura
 
-| Arquivo | Responsabilidade |
+| Arquivo | O que faz |
 |---|---|
-| `main.py` | Ponto de entrada — cenário de demo |
-| `grid.py` | Mapa, células, vizinhos e custo |
-| `drone.py` | Estado do drone (posição, energia, recursos) |
-| `astar.py` | Algoritmo A* com restrição de energia |
-| `planejador.py` | Estratégia greedy de sequência de missões |
-| `visualizador.py` | Animação e painel de status via pygame |
+| `main.py` | Monta o cenário e inicia a demonstração |
+| `grid.py` | Mapa, vizinhos e custo de cada célula |
+| `astar.py` | Busca A\* com limite de energia |
+| `planejador.py` | Escolhe a ordem das missões |
+| `drone.py` | Posição, energia e recursos coletados |
+| `visualizador.py` | Animação e painel em pygame |
+
+## Contexto
+
+Trabalho da disciplina de Inteligência Computacional, Engenharia de Computação, IFCE, 2026.1.
